@@ -5,8 +5,11 @@ import { Label } from "@/components/ui/label";
 import { useCreateCustomer } from "@/lib/hooks";
 import { BottomSheet } from "../../components/BottomSheet";
 import { phoneInputProps } from "../../components/number-input";
-
-const EMPTY = { name: "", phone: "", email: "", address: "", gstNumber: "" };
+import {
+  EMPTY_CUSTOMER_FORM as EMPTY,
+  toCustomerPayload,
+  validateCustomerForm,
+} from "../customers/customer-form";
 
 /** Quick add, same fields and payload as the website's "Add new customer". */
 export function NewCustomerSheet({
@@ -26,19 +29,14 @@ export function NewCustomerSheet({
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const save = async () => {
-    if (!form.name.trim() || !form.phone.trim()) {
-      setError("Name and phone are required");
+    const problem = validateCustomerForm(form);
+    if (problem) {
+      setError(problem);
       return;
     }
     setError(null);
     try {
-      const result = await createCustomer.mutateAsync({
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        address: { street: form.address.trim(), city: "", state: "", zipCode: "", country: "India" },
-        gstNumber: form.gstNumber.trim(),
-      });
+      const result = await createCustomer.mutateAsync(toCustomerPayload(form));
       setForm(EMPTY);
       onCreated(result.customer);
     } catch (e: any) {
