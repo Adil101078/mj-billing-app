@@ -8,10 +8,10 @@ import { useSystemBars } from "./shell/useSystemBars";
 import { useAndroidBackButton } from "./shell/useAndroidBackButton";
 import { AppToaster } from "./components/AppToaster";
 import { APP_ROUTES } from "./routes";
+import { HomeScreen } from "./screens/HomeScreen";
 
 // Website pages stand in for app screens that haven't been built yet.
 const Login = lazy(() => import("@/pages/login"));
-const Dashboard = lazy(() => import("@/pages/dashboard"));
 const Invoices = lazy(() => import("@/pages/invoices"));
 const CreateInvoice = lazy(() => import("@/pages/create-invoice"));
 const Customers = lazy(() => import("@/pages/customers"));
@@ -38,9 +38,7 @@ function AppRouter() {
   return (
     <Switch>
       <Route path={APP_ROUTES.home}>
-        <Screen title="MJ Jewellers">
-          <Dashboard />
-        </Screen>
+        <HomeScreen />
       </Route>
       <Route path={APP_ROUTES.invoices}>
         <Screen title="Invoices">
