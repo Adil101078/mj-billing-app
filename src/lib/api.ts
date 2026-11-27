@@ -209,6 +209,14 @@ export const invoiceAPI = {
     });
   },
 
+  // Sets the total received (correction); updateCashReceived adds a payment instead
+  setCashReceivedTotal: (id: string, cashReceived: number) => {
+    return apiCall<any>(`/invoices/${id}/cash-received`, {
+      method: "PUT",
+      body: JSON.stringify({ cashReceived }),
+    });
+  },
+
   delete: (id: string) => {
     return apiCall<any>(`/invoices/${id}`, {
       method: "DELETE",

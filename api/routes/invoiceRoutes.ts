@@ -7,6 +7,7 @@ import {
   updateInvoice,
   updateInvoiceStatus,
   updateCashReceived,
+  setCashReceivedTotal,
   deleteInvoice,
   getDashboardStats,
 } from '../controllers/invoiceController';
@@ -21,6 +22,7 @@ router.post('/', createInvoice);
 router.put('/:id', updateInvoice);
 router.patch('/:id/status', updateInvoiceStatus);
 router.patch('/:id/cash-received', updateCashReceived);
+router.put('/:id/cash-received', setCashReceivedTotal);
 router.delete('/:id', deleteInvoice);
 
 export default router;

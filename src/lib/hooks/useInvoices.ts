@@ -93,6 +93,21 @@ export function useUpdateCashReceived() {
   });
 }
 
+// Sets the total received (a correction), unlike useUpdateCashReceived which adds a payment
+export function useSetCashReceivedTotal() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, cashReceived }: { id: string; cashReceived: number }) =>
+      invoiceAPI.setCashReceivedTotal(id, cashReceived),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['invoice'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
 export function useDeleteInvoice() {
   const queryClient = useQueryClient();
 

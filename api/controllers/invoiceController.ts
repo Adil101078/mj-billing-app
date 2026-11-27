@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import Invoice from "../models/Invoice";
 import Customer from "../models/Customer";
+import { applyCashReceivedTotal } from "../services/invoicePayments";
 
 // Get all invoices
 export const getAllInvoices = async (req: Request, res: Response) => {
@@ -400,6 +401,33 @@ export const updateCashReceived = async (req: Request, res: Response) => {
     });
   } catch (error) {
     res.status(500).json({ message: "Error updating cash received", error });
+  }
+};
+
+// Set the total cash received (a correction; the PATCH route adds a payment instead)
+export const setCashReceivedTotal = async (req: Request, res: Response) => {
+  try {
+    const invoice = await Invoice.findById(req.params.id);
+
+    if (!invoice) {
+      return res.status(404).json({ message: "Invoice not found" });
+    }
+
+    const result = applyCashReceivedTotal(invoice, req.body?.cashReceived);
+    if ("error" in result) {
+      return res.status(400).json({ message: result.error });
+    }
+
+    invoice.cashReceived = result.cashReceived;
+    invoice.balanceAmount = result.balanceAmount;
+    invoice.status = result.status as typeof invoice.status;
+    if (result.paidAt) invoice.paidAt = result.paidAt;
+
+    await invoice.save();
+
+    res.json({ message: "Total received updated", invoice });
+  } catch (error) {
+    res.status(500).json({ message: "Error updating total received", error });
   }
 };
 
