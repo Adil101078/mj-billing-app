@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { printHtmlDocument } from "@/lib/print";
 import { useToast } from "@/hooks/use-toast";
 import {
   useInvoices,
@@ -152,9 +153,6 @@ export default function Invoices() {
 
   const handlePrintInvoice = (invoice: any) => {
     if (!settings) return;
-
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
 
     // Use actual CGST and SGST values from invoice
     const cgstAmount = invoice.cgstAmount || 0;
@@ -657,8 +655,7 @@ export default function Invoices() {
     </html>
   `;
 
-    printWindow.document.write(html);
-    printWindow.document.close();
+    printHtmlDocument(html, `Invoice ${invoice.invoiceNumber}`);
   };
 
   const handleDeleteClick = (id: string) => {

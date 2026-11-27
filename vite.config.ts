@@ -3,9 +3,11 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
 
-export default defineConfig({
+// `--mode capacitor` builds the Android app, which bundles its files, so it gets no service worker
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    mode !== "capacitor" &&
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
@@ -90,4 +92,4 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,
   },
-});
+}));

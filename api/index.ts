@@ -28,6 +28,8 @@ const frontendOrigins = (process.env.FRONTEND_URL || "")
 
 const allowedOrigins = new Set([
   ...frontendOrigins,
+  // The Android app (Capacitor) serves its bundled files from this origin
+  "https://localhost",
   "http://localhost:3003",
   "http://localhost:3004",
   "http://localhost:5173",

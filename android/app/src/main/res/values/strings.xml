@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MJ Invoice</string>
+    <string name="title_activity_main">MJ Invoice</string>
+    <string name="package_name">com.mjjewellers.billing</string>
+    <string name="custom_url_scheme">com.mjjewellers.billing</string>
+</resources>
