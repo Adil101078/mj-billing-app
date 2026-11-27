@@ -17,22 +17,35 @@ dotenv.config();
 // Create Express app
 const app: Application = express();
 
-const allowedOrigins = [
-  "*",
+// Browser origins look like "https://example.com": no path, no trailing slash
+const normalizeOrigin = (value: string) => value.trim().replace(/\/+$/, "").toLowerCase();
+
+// FRONTEND_URL may list several origins, comma-separated
+const frontendOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = new Set([
+  ...frontendOrigins,
   "http://localhost:3003",
   "http://localhost:3004",
   "http://localhost:5173",
   "http://localhost:5174",
   "http://localhost:5175",
   "http://138.201.203.103:3003",
-];
+]);
+
+console.log(`CORS allowed origins: ${[...allowedOrigins].join(", ")}`);
 
 const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.has(normalizeOrigin(origin))) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      // Reject without throwing, so the request doesn't turn into a 500
+      console.warn(`CORS blocked origin: ${origin}`);
+      callback(null, false);
     }
   },
   credentials: true,
