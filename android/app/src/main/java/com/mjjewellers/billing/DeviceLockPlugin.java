@@ -14,19 +14,20 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Tells the web app whether the phone's screen was turned off (phone locked) since it last
- * asked. Fingerprint login asks again only after that, not when just switching apps.
+ * Records when the phone's screen last turned off (phone locked). The web app compares it with
+ * the time it was left, so fingerprint login asks again only after a lock, not an app switch.
+ * A time is used rather than a flag because Android may deliver the broadcast late.
  */
 @CapacitorPlugin(name = "DeviceLock")
 public class DeviceLockPlugin extends Plugin {
 
-    private volatile boolean lockedSinceLastCheck = false;
+    private volatile long lastScreenOffAt = 0L;
 
     private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
-                lockedSinceLastCheck = true;
+                lastScreenOffAt = System.currentTimeMillis();
             }
         }
     };
@@ -51,12 +52,15 @@ public class DeviceLockPlugin extends Plugin {
         }
     }
 
-    /** Resolves { locked } = whether the screen turned off since the last call, then resets it. */
+    /** Resolves { at } = epoch milliseconds of the last screen-off, or null if none since start. */
     @PluginMethod
-    public void consumeLockedFlag(PluginCall call) {
+    public void getLastScreenOff(PluginCall call) {
         JSObject result = new JSObject();
-        result.put("locked", lockedSinceLastCheck);
-        lockedSinceLastCheck = false;
+        if (lastScreenOffAt > 0) {
+            result.put("at", lastScreenOffAt);
+        } else {
+            result.put("at", JSObject.NULL);
+        }
         call.resolve(result);
     }
 }

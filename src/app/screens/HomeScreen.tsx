@@ -9,6 +9,7 @@ import { useCustomers, useDashboardStats } from "@/lib/hooks";
 import { PRESETS, buildPeriod, buildSalesChartRows, shortDate, type Preset } from "@/lib/dashboard-period";
 import { cn } from "@/lib/utils";
 import { AppShell } from "../shell/AppShell";
+import { useToday } from "../shell/useToday";
 import { PullToRefresh } from "../components/PullToRefresh";
 import { ListRow } from "../components/ListRow";
 import { invoicePath } from "../routes";
@@ -30,10 +31,12 @@ export function HomeScreen() {
   const [custom, setCustom] = useState<CustomRange | undefined>();
   const [periodOpen, setPeriodOpen] = useState(false);
 
+  // Recompute "Today" when the date changes while the app stays open
+  const today = useToday();
   const period = useMemo(
     () => buildPeriod(preset, custom),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [preset, custom?.from.getTime(), custom?.to.getTime()]
+    [preset, custom?.from.getTime(), custom?.to.getTime(), today]
   );
 
   const { data, isLoading } = useDashboardStats(period.params);

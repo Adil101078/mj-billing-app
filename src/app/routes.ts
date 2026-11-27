@@ -34,5 +34,16 @@ export function showsBottomNav(path: string): boolean {
   return tabForPath(path) !== null;
 }
 
+/**
+ * What the phone's Back button does on a screen: close the app on Home (and login),
+ * go to Home from the other tabs (they replace history, so there's nothing to go back to),
+ * otherwise go back one screen.
+ */
+export function backActionFor(path: string): "exit" | "home" | "back" {
+  if (path === APP_ROUTES.home || path === APP_ROUTES.login) return "exit";
+  if (tabForPath(path)) return "home";
+  return "back";
+}
+
 export const invoicePath = (id: string) => `/invoices/${id}`;
 export const customerPath = (id: string) => `/customers/${id}`;

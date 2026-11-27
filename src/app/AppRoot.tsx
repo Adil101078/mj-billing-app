@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Redirect, Route, Switch } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -153,7 +154,14 @@ export function AppRoot() {
     );
   }
 
-  const gate = !gateVisible ? null : lock.enabled && !usePassword ? (
+  const gate = !gateVisible ? (
+    lock.checking ? (
+      // Briefly covers the app while deciding whether the phone was locked
+      <div className="flex min-h-[100dvh] items-center justify-center">
+        <img src="/favicon.png" alt="" className="h-24 w-auto object-contain" />
+      </div>
+    ) : null
+  ) : lock.enabled && !usePassword ? (
     <LockScreen busy={unlocking} message={lockMessage} onUnlock={unlock} onUsePassword={() => setUsePassword(true)} />
   ) : (
     <LoginScreen onLoggedIn={afterPasswordLogin} />
@@ -170,7 +178,9 @@ export function AppRoot() {
           }
         />
       )}
-      {gate && <div className="fixed inset-0 z-50 overflow-y-auto bg-background">{gate}</div>}
+      {/* Above everything, including open bottom sheets (which portal to the body at z-50) */}
+      {gate &&
+        createPortal(<div className="fixed inset-0 z-[200] overflow-y-auto bg-background">{gate}</div>, document.body)}
       <FingerprintOffer login={offer} onClose={() => setOffer(null)} onEnabled={() => lock.setFingerprintEnabled(true)} />
       <AppToaster />
     </>

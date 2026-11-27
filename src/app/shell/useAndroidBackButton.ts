@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { App } from "@capacitor/app";
-import { APP_ROUTES } from "../routes";
+import { navigate } from "wouter/use-browser-location";
+import { APP_ROUTES, backActionFor } from "../routes";
 
 // Open sheets and screens with unsaved work register a handler here so the phone's
 // Back button closes them first, instead of leaving the screen.
@@ -25,11 +26,10 @@ export function useAndroidBackButton() {
         top();
         return;
       }
-      if (window.location.pathname === APP_ROUTES.home || window.location.pathname === APP_ROUTES.login) {
-        App.exitApp();
-        return;
-      }
-      window.history.back();
+      const action = backActionFor(window.location.pathname);
+      if (action === "exit") App.exitApp();
+      else if (action === "home") navigate(APP_ROUTES.home, { replace: true });
+      else window.history.back();
     });
     return () => {
       listener.then((l) => l.remove());

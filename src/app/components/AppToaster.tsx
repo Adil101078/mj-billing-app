@@ -24,7 +24,8 @@ export function AppToaster() {
           <ToastClose />
         </Toast>
       ))}
-      <ToastViewport className="bottom-[calc(4.5rem+env(safe-area-inset-bottom))] top-auto flex-col px-3 py-2" />
+      {/* Above the lock/login cover (z-[200]) so sign-in errors stay visible */}
+      <ToastViewport className="bottom-[calc(4.5rem+env(safe-area-inset-bottom))] top-auto z-[300] flex-col px-3 py-2" />
     </ToastProvider>
   );
 }

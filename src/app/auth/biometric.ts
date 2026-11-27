@@ -6,10 +6,10 @@ import { BiometryType, NativeBiometric } from "@capgo/capacitor-native-biometric
 const SERVER = "mj-billing";
 
 interface DeviceLockPlugin {
-  consumeLockedFlag(): Promise<{ locked: boolean }>;
+  getLastScreenOff(): Promise<{ at: number | null }>;
 }
 
-/** Native signal: was the phone locked since we last asked? (android/.../DeviceLockPlugin.java) */
+/** Native: when the phone's screen last turned off (android/.../DeviceLockPlugin.java). */
 export const DeviceLock = registerPlugin<DeviceLockPlugin>("DeviceLock");
 
 /** True when the phone has a fingerprint (or other biometric) set up. */

@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "@capacitor/app";
 import { DeviceLock, isFingerprintAvailable, isFingerprintEnabled } from "./biometric";
-import { shouldRequireUnlock } from "./lock-state";
+import { shouldRequireUnlock, wasLockedWhileAway } from "./lock-state";
+
+// Android may deliver a queued screen-off broadcast just after the app comes back
+const RESUME_SETTLE_MS = 600;
 
 /**
  * Fingerprint lock state. Locks on a fresh start and when the app comes back after the
@@ -12,15 +15,16 @@ export function useAppLock() {
   const [available, setAvailable] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [locked, setLocked] = useState(false);
+  // True while deciding whether to lock after coming back (the app stays covered meanwhile)
+  const [checking, setChecking] = useState(false);
   const enabledRef = useRef(false);
+  const pausedAt = useRef<number | null>(null);
 
   // Fresh start
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const [isAvailable, isEnabled] = await Promise.all([isFingerprintAvailable(), isFingerprintEnabled()]);
-      // Clear any flag left from before this start
-      await DeviceLock.consumeLockedFlag().catch(() => ({ locked: false }));
       if (cancelled) return;
       setAvailable(isAvailable);
       setEnabled(isEnabled);
@@ -33,22 +37,32 @@ export function useAppLock() {
     };
   }, []);
 
-  // Coming back to the app
+  // Leaving and coming back to the app
   useEffect(() => {
-    const listener = App.addListener("resume", async () => {
-      const { locked: phoneWasLocked } = await DeviceLock.consumeLockedFlag().catch(() => ({ locked: false }));
-      if (
-        shouldRequireUnlock({
-          fingerprintEnabled: enabledRef.current,
-          coldStart: false,
-          lockedSinceLastUnlock: phoneWasLocked,
-        })
-      ) {
-        setLocked(true);
-      }
+    const onPause = App.addListener("pause", () => {
+      pausedAt.current = Date.now();
+    });
+    const onResume = App.addListener("resume", () => {
+      if (!enabledRef.current) return;
+      const leftAt = pausedAt.current;
+      setChecking(true);
+      setTimeout(async () => {
+        const { at } = await DeviceLock.getLastScreenOff().catch(() => ({ at: null }));
+        if (
+          shouldRequireUnlock({
+            fingerprintEnabled: enabledRef.current,
+            coldStart: false,
+            lockedSinceLastUnlock: wasLockedWhileAway(at, leftAt),
+          })
+        ) {
+          setLocked(true);
+        }
+        setChecking(false);
+      }, RESUME_SETTLE_MS);
     });
     return () => {
-      listener.then((l) => l.remove());
+      onPause.then((l) => l.remove());
+      onResume.then((l) => l.remove());
     };
   }, []);
 
@@ -62,6 +76,7 @@ export function useAppLock() {
     available,
     enabled,
     locked,
+    checking,
     unlock: useCallback(() => setLocked(false), []),
     setFingerprintEnabled,
   };

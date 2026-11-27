@@ -5,6 +5,7 @@ import {
   decimalInputProps,
   digitsInputProps,
   phoneInputProps,
+  onlyDecimal,
 } from "../number-input";
 
 describe("number-input", () => {
@@ -17,6 +18,13 @@ describe("number-input", () => {
     expect(d?.getMonth()).toBe(10);
     expect(d?.getDate()).toBe(7);
     expect(fromDateInputValue("")).toBeNull();
+  });
+
+  it("treats a comma from a comma-decimal keypad as the decimal point", () => {
+    expect(onlyDecimal("12,5")).toBe("12.5");
+    expect(onlyDecimal("10,250")).toBe("10.250");
+    expect(onlyDecimal("1.2.3")).toBe("1.23");
+    expect(onlyDecimal("-5")).toBe("5");
   });
 
   it("uses the right keypads", () => {

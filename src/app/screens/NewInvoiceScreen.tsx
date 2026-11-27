@@ -38,6 +38,15 @@ export function NewInvoiceScreen() {
   useBackHandler(draft.isDirty && !overlayOpen, askToLeave);
 
   const save = async () => {
+    // Without settings the GST rates would fall back to 0%
+    if (!settings) {
+      toast({
+        title: "Can't save yet",
+        description: "Tax rates haven't loaded. Check the internet and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
     const problem = draft.validate();
     if (problem) {
       toast({ title: "Can't save yet", description: problem, variant: "destructive" });

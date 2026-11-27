@@ -12,6 +12,19 @@ export function shouldRequireUnlock(s: {
   return s.fingerprintEnabled && (s.coldStart || s.lockedSinceLastUnlock);
 }
 
+// The phone may be locked while the app is open; its screen-off then comes a moment before the pause
+const SCREEN_OFF_TOLERANCE_MS = 2000;
+
+/**
+ * Whether the phone was locked while the user was away from the app, from the time the
+ * screen last turned off and the time the app was left. Time-based, so a screen-off that
+ * Android delivers late still counts once, and an older lock never triggers a later prompt.
+ */
+export function wasLockedWhileAway(screenOffAt: number | null, pausedAt: number | null): boolean {
+  if (screenOffAt === null || pausedAt === null) return false;
+  return screenOffAt >= pausedAt - SCREEN_OFF_TOLERANCE_MS;
+}
+
 export type BiometricLoginResult = "ok" | "invalid-credentials" | "network-error" | "cancelled";
 
 export function resolveBiometricLoginResult(r: BiometricLoginResult): {

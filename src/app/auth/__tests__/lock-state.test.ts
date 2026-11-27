@@ -1,5 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { classifyLoginError, resolveBiometricLoginResult, shouldRequireUnlock } from "../lock-state";
+import {
+  classifyLoginError,
+  resolveBiometricLoginResult,
+  shouldRequireUnlock,
+  wasLockedWhileAway,
+} from "../lock-state";
+
+describe("wasLockedWhileAway", () => {
+  const pausedAt = 1_000_000;
+  it("is false when the screen never turned off", () => expect(wasLockedWhileAway(null, pausedAt)).toBe(false));
+  it("is true when the screen turned off after leaving the app", () =>
+    expect(wasLockedWhileAway(pausedAt + 60_000, pausedAt)).toBe(true));
+  it("is true when the phone was locked with the app open (screen off just before pause)", () =>
+    expect(wasLockedWhileAway(pausedAt - 300, pausedAt)).toBe(true));
+  it("ignores an older lock, so a later plain app switch doesn't ask", () =>
+    expect(wasLockedWhileAway(pausedAt - 10 * 60_000, pausedAt)).toBe(false));
+  it("is false when we don't know when the app was left", () => expect(wasLockedWhileAway(pausedAt, null)).toBe(false));
+});
 
 describe("shouldRequireUnlock", () => {
   it("never asks when fingerprint is off", () =>

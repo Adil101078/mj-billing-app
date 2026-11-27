@@ -12,6 +12,8 @@ export function invoiceStatusLabel(invoice: { status: string; balanceAmount?: nu
   tone: StatusTone;
 } {
   if (invoice.status === "cancelled") return { text: "Cancelled", tone: "muted" };
+  // Same rule as the website's status pill: marked paid counts as paid
+  if (invoice.status === "paid") return { text: "Paid", tone: "paid" };
   const balance = invoice.balanceAmount || 0;
   if (balance > 0) return { text: `${rupees(balance)} due`, tone: "due" };
   return { text: "Paid", tone: "paid" };

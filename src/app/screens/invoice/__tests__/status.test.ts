@@ -12,6 +12,9 @@ describe("invoice list helpers", () => {
     expect(invoiceStatusLabel({ status: "cancelled", balanceAmount: 5 })).toEqual({ text: "Cancelled", tone: "muted" });
   });
 
+  it("shows Paid when the invoice is marked paid, even with a balance (same as the website)", () =>
+    expect(invoiceStatusLabel({ status: "paid", balanceAmount: 2000 })).toEqual({ text: "Paid", tone: "paid" }));
+
   it("maps filter chips to the API status param", () => {
     expect(filterToStatusParam("all")).toBeUndefined();
     expect(filterToStatusParam("due")).toBe("unpaid");

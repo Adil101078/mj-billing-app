@@ -25,9 +25,9 @@ export const phoneInputProps = {
 /** Keeps only digits, for fields that must be whole numbers. */
 export const onlyDigits = (raw: string) => raw.replace(/\D+/g, "");
 
-/** Keeps digits and one decimal point, for decimal fields. */
+/** Keeps digits and one decimal point, for decimal fields. A comma counts as the decimal point. */
 export function onlyDecimal(raw: string): string {
-  const cleaned = raw.replace(/[^\d.]/g, "");
+  const cleaned = raw.replace(/,/g, ".").replace(/[^\d.]/g, "");
   const dot = cleaned.indexOf(".");
   return dot === -1 ? cleaned : cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, "");
 }
