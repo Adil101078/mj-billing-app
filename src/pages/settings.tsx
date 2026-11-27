@@ -7,6 +7,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Save, Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useSettings, useUpdateSettings } from "@/lib/hooks";
+import {
+  DEFAULT_SETTINGS_FORM,
+  readLogoAsDataUrl,
+  addProductType as addProductTypeTo,
+  updateProductType as updateProductTypeIn,
+  removeProductType as removeProductTypeFrom,
+} from "@/lib/settings/settings-form";
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -22,36 +29,21 @@ export default function SettingsPage() {
     }
   }, [settingsData, localSettings]);
 
-  const currentSettings = localSettings || settingsData || {
-    shopName: '',
-    address: '',
-    phone: '',
-    email: '',
-    gstNumber: '',
-    logo: '',
-    cgstRate: 0,
-    sgstRate: 0,
-    productTypes: []
-  };
+  const currentSettings = localSettings || settingsData || DEFAULT_SETTINGS_FORM;
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast({
-        title: "Error",
-        description: "Logo size should be less than 2MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setLocalSettings({ ...currentSettings, logo: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+    readLogoAsDataUrl(file).then(
+      (logo) => setLocalSettings({ ...currentSettings, logo }),
+      (error: Error) =>
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive",
+        })
+    );
   };
 
   const handleRemoveLogo = () => {
@@ -77,22 +69,22 @@ export default function SettingsPage() {
   const addProductType = () => {
     setLocalSettings({
       ...currentSettings,
-      productTypes: [
-        ...currentSettings.productTypes,
-        { name: '', ratePerTenGram: 0, hsnCode: '' }
-      ]
+      productTypes: addProductTypeTo(currentSettings.productTypes),
     });
   };
 
   const updateProductType = (index: number, field: 'name' | 'ratePerTenGram' | 'hsnCode', value: string | number) => {
-    const updated = [...currentSettings.productTypes];
-    updated[index] = { ...updated[index], [field]: value };
-    setLocalSettings({ ...currentSettings, productTypes: updated });
+    setLocalSettings({
+      ...currentSettings,
+      productTypes: updateProductTypeIn(currentSettings.productTypes, index, field, value),
+    });
   };
 
   const removeProductType = (index: number) => {
-    const updated = currentSettings.productTypes.filter((_: any, i: number) => i !== index);
-    setLocalSettings({ ...currentSettings, productTypes: updated });
+    setLocalSettings({
+      ...currentSettings,
+      productTypes: removeProductTypeFrom(currentSettings.productTypes, index),
+    });
   };
 
   if (isLoading) {
