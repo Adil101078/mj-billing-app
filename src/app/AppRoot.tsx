@@ -11,10 +11,10 @@ import { APP_ROUTES } from "./routes";
 import { HomeScreen } from "./screens/HomeScreen";
 import { InvoicesScreen } from "./screens/InvoicesScreen";
 import { InvoiceScreen } from "./screens/InvoiceScreen";
+import { NewInvoiceScreen } from "./screens/NewInvoiceScreen";
 
 // Website pages stand in for app screens that haven't been built yet.
 const Login = lazy(() => import("@/pages/login"));
-const CreateInvoice = lazy(() => import("@/pages/create-invoice"));
 const Customers = lazy(() => import("@/pages/customers"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 
@@ -48,9 +48,7 @@ function AppRouter() {
         <InvoiceScreen />
       </Route>
       <Route path={APP_ROUTES.newInvoice}>
-        <Screen title="New invoice" back>
-          <CreateInvoice />
-        </Screen>
+        <NewInvoiceScreen />
       </Route>
       <Route path={APP_ROUTES.customers}>
         <Screen title="Customers">
