@@ -57,10 +57,17 @@ function New-Graphics([System.Drawing.Bitmap]$bmp) {
   return $g
 }
 
-# Draws the logo centred, scaled to fit a box of $fraction x the canvas's shorter side
-function Add-Logo($g, [int]$w, [int]$h, [double]$fraction) {
+# Draws the logo centred, scaled to fit a box of $fraction x the canvas's shorter side.
+# With -Circle, $fraction is a circle's diameter instead and the logo's corners must fit
+# inside it (launchers and the Android 12+ splash crop icons to a circle).
+function Add-Logo($g, [int]$w, [int]$h, [double]$fraction, [switch]$Circle) {
   $box = [Math]::Min($w, $h) * $fraction
-  $scale = [Math]::Min($box / $script:logoImg.Width, $box / $script:logoImg.Height)
+  if ($Circle) {
+    $diagonal = [Math]::Sqrt([Math]::Pow($script:logoImg.Width, 2) + [Math]::Pow($script:logoImg.Height, 2))
+    $scale = $box / $diagonal
+  } else {
+    $scale = [Math]::Min($box / $script:logoImg.Width, $box / $script:logoImg.Height)
+  }
   $lw = $script:logoImg.Width * $scale
   $lh = $script:logoImg.Height * $scale
   $g.DrawImage($script:logoImg, [single](($w - $lw) / 2), [single](($h - $lh) / 2), [single]$lw, [single]$lh)
@@ -100,12 +107,13 @@ Get-ChildItem $ResDir -Recurse -Filter *.png | ForEach-Object {
 
   switch -Regex ($file.Name) {
     '^ic_launcher_foreground\.png$' {
-      # Adaptive icon layer (108dp): launchers mask it to as little as the centre 66dp
-      Add-Logo $g $w $h 0.58
+      # Adaptive icon layer (108dp): launchers and the splash can crop it to the
+      # centre 66dp circle (0.61), so keep the whole mark inside that
+      Add-Logo $g $w $h 0.58 -Circle
     }
     '^ic_launcher_round\.png$' {
       $g.FillEllipse($brush, 0, 0, $w - 1, $h - 1)
-      Add-Logo $g $w $h 0.64
+      Add-Logo $g $w $h 0.86 -Circle
     }
     '^ic_launcher\.png$' {
       # Pre-Android 8 launchers show this as-is
