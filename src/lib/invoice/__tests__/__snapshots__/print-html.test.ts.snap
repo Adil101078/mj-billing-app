@@ -1,0 +1,447 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildInvoicePrintHtml > matches the stored snapshot 1`] = `
+"
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Invoice MJ2026-0001</title>
+      <style>
+        /* Define the Gold Color for Branding */
+        :root {
+          --brand-gold: #B8860B;
+          --brand-dark: #000;
+        }
+
+        @page {
+          size: A5 portrait;
+          margin: 0.5cm;
+        }
+
+        body {
+          font-family: 'Arial', sans-serif;
+          font-size: 10px;
+          margin: 0 auto;
+          max-width: 550px;
+          padding: 15px;
+          box-sizing: border-box;
+          line-height: 1.3;
+          color: var(--brand-dark);
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .container {
+          width: 100%;
+          border: 1px solid var(--brand-dark);
+          padding: 10px;
+          box-sizing: border-box;
+          position: relative;
+        }
+
+        .paid-watermark {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%) rotate(-25deg);
+          font-size: 80px;
+          font-weight: bold;
+          color: rgba(0, 200, 0, 0.1);
+          letter-spacing: 10px;
+          pointer-events: none;
+          z-index: 0;
+        }
+
+        .content-wrapper {
+          position: relative;
+          z-index: 1;
+        }
+
+        /* Header Section Styling */
+        .header {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          border-bottom: 2px solid var(--brand-dark);
+          padding-bottom: 5px;
+          margin-bottom: 5px;
+        }
+
+        .header-top {
+          display: flex;
+          justify-content: space-between;
+          width: 100%;
+          margin-bottom: 5px;
+        }
+
+        .header-top .left, .header-top .right {
+          font-size: 11px;
+          font-weight: bold;
+        }
+
+        .header-middle {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          justify-content: center;
+          margin-bottom: 5px;
+        }
+
+        .header-logo {
+          width: 80px;
+          height: 80px;
+          margin-right: 15px;
+        }
+
+        .header-logo img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: 5px;
+        }
+
+        .header-title {
+          font-size: 24px;
+          font-weight: bold;
+          margin: 0;
+          line-height: 1;
+          color: var(--brand-gold);
+        }
+
+        .header-address {
+          font-size: 12px;
+          margin: 0;
+          font-weight: bold;
+          border-bottom: 1px solid var(--brand-dark);
+          padding-bottom: 2px;
+          width: 100%;
+          text-align: center;
+          color: var(--brand-dark);
+        }
+
+        .header-slogan {
+          font-size: 10px;
+          margin: 2px 0 0 0;
+          font-style: italic;
+          text-align: center;
+        }
+
+        /* Details Section Styling */
+        .details-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 5px;
+          font-size: 10px;
+          margin-bottom: 5px;
+        }
+
+        .details-row {
+          display: flex;
+          margin-bottom: 2px;
+          padding-bottom: 2px;
+          border-bottom: 1px dashed #ccc;
+          gap: 5px;
+        }
+
+        .details-row span:first-child {
+          min-width: 100px;
+          flex-shrink: 0;
+        }
+
+        .details-row span:last-child {
+          flex: 1;
+          text-align: left;
+        }
+
+        /* Item Table Styling */
+        .item-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 5px;
+          table-layout: fixed;
+        }
+
+        .item-table th, .item-table td {
+          border: 1px solid var(--brand-dark);
+          padding: 3px;
+          text-align: center;
+          font-size: 9px;
+          vertical-align: top;
+          word-wrap: break-word;
+        }
+
+        .item-table th {
+          font-weight: bold;
+          background-color: var(--brand-gold);
+          color: white;
+        }
+
+        .item-table td.description {
+          text-align: left;
+          padding-left: 5px;
+        }
+
+        .item-table .lab-charge-row td {
+          border: 1px solid var(--brand-dark);
+          border-top: none;
+          text-align: left;
+          padding-left: 10px;
+        }
+
+        .item-table .lab-charge-row td:last-child {
+          text-align: right;
+          padding-right: 5px;
+        }
+
+        .item-table colgroup col:nth-child(1) { width: 28%; }
+        .item-table colgroup col:nth-child(2) { width: 8%; }
+        .item-table colgroup col:nth-child(3) { width: 5%; }
+        .item-table colgroup col:nth-child(4) { width: 12%; }
+        .item-table colgroup col:nth-child(5) { width: 10%; }
+        .item-table colgroup col:nth-child(6) { width: 17%; }
+        .item-table colgroup col:nth-child(7) { width: 20%; }
+
+        /* Summary Section Styling */
+        .summary-section {
+          display: flex;
+          justify-content: space-between;
+          margin-top: 5px;
+          font-size: 10px;
+          width: 100%;
+        }
+
+        .summary-left, .summary-right {
+          width: 49%;
+        }
+
+        .summary-left table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 5px;
+        }
+
+        .summary-left table td {
+          border: none;
+          padding: 1px 0;
+          font-size: 10px;
+        }
+
+        .summary-right .total-line {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 2px;
+          font-size: 10px;
+        }
+
+        .summary-right .total-line.grand-total {
+          font-weight: bold;
+          font-size: 12px;
+          border-top: 1px solid var(--brand-gold);
+          padding-top: 3px;
+          margin-top: 5px;
+          color: var(--brand-dark);
+        }
+
+        /* Tax Breakdown Styling */
+        .tax-breakdown-table {
+          width: 55%;
+          margin-top: 10px;
+          margin-bottom: 10px;
+        }
+
+        .tax-breakdown-table th, .tax-breakdown-table td {
+          border: 1px solid var(--brand-dark);
+          padding: 3px;
+          text-align: center;
+          font-size: 9px;
+        }
+
+        .tax-breakdown-table th {
+          background-color: var(--brand-gold);
+          color: white;
+        }
+
+        /* Footer Styling */
+        .footer-note {
+          text-align: center;
+          font-size: 10px;
+          border-top: 1px solid var(--brand-dark);
+          padding-top: 5px;
+          margin-top: 10px;
+        }
+
+        .item-table .empty-row td {
+          height: 25px;
+          border: 1px solid var(--brand-dark);
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        
+        <div class="content-wrapper">
+        <div class="header">
+          <div class="header-top">
+            <span class="left">Pro. M J Jewellers </span>
+            <span class="right">Phone: 9999999999</span>
+          </div>
+          <div class="header-middle">
+            
+            <h1 class="header-title">M J Jewellers</h1>
+          </div>
+          <p class="header-address">Main Road</p>
+          <p class="header-slogan">सोने-चांदी के फैंसी हॉलमार्क आभूषणों के विक्रेता</p>
+          <p class="header-slogan">हमारे यहाँ बंधक का काम नहीं होता है।</p>
+        </div>
+
+        <div class="details-grid">
+          <div>
+            <div class="details-row">
+              <span>Customer Name</span>
+              <span>: Ramesh Kumar</span>
+            </div>
+            <div class="details-row">
+              <span>Phone No</span>
+              <span>: </span>
+            </div>
+          </div>
+          <div>
+            <div class="details-row">
+              <span>Date</span>
+              <span>: 27/11/2026</span>
+            </div>
+            <div class="details-row">
+              <span>Bill No</span>
+              <span>: MJ2026-0001</span>
+            </div>
+          </div>
+        </div>
+
+        <table class="item-table">
+          <colgroup>
+            <col><col><col><col><col><col><col>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Sno Item Description</th>
+              <th>HSN</th>
+              <th>Pcs</th>
+              <th>G.Wt.</th>
+              <th>Less</th>
+              <th>NetWt. Rate/10gm</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr class="item-row">
+              <td class="description">1. Gold ring</td>
+              <td>7113</td>
+              <td>1</td>
+              <td>10.500</td>
+              <td>0.250</td>
+              <td>10.250 129750.00</td>
+              <td>138118.75</td>
+            </tr>
+            
+            <tr class="lab-charge-row">
+              <td colspan="6">Lab.Ch. 500.00/gm</td>
+              <td style="text-align: right;">5125.00</td>
+            </tr>
+            
+            
+            
+            <tr class="empty-row">
+              <td colspan="7">&nbsp;</td>
+            </tr>
+            
+            <tr class="empty-row">
+              <td colspan="7">&nbsp;</td>
+            </tr>
+            
+          </tbody>
+        </table>
+
+        <div class="summary-section">
+          <div class="summary-left">
+            <p>Rs. One Lakh Forty Thousand One Hundred Sixty Two ONLY</p>
+            <table>
+              <tr>
+                <td>GST @ 3.00%</td>
+                <td>4143.56</td>
+              </tr>
+              <tr>
+                <td>Less old gold(1.200)</td>
+                <td>2000.00</td>
+              </tr>
+              
+              <tr>
+                <td>Rnd.</td>
+                <td>-0.31</td>
+              </tr>
+              
+            </table>
+          </div>
+          <div class="summary-right">
+            <div class="total-line">
+              <span>Gross</span>
+              <span>138118.75</span>
+            </div>
+            
+            <div class="total-line">
+              <span>Discount</span>
+              <span>-100.00</span>
+            </div>
+            
+            <div class="total-line">
+              <span>Net Amt</span>
+              <span>140162.00</span>
+            </div>
+            <div class="total-line">
+              <span>Received</span>
+              <span>50000.00</span>
+            </div>
+            <div class="total-line grand-total">
+              <span>Balance</span>
+              <span>90162.00</span>
+            </div>
+          </div>
+        </div>
+
+        <table class="tax-breakdown-table">
+          <thead>
+            <tr>
+              <th>Taxable(Rs)</th>
+              <th>CGST(1.50%)</th>
+              <th>SGST(1.50%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>138118.75</td>
+              <td>2071.78</td>
+              <td>2071.78</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer-note">
+          <p>नोट - टूटने-फूटने की कोई गारंटी नहीं है।</p>
+        </div>
+        </div>
+      </div>
+
+      <script>
+        window.onload = function() {
+          window.print();
+          window.onafterprint = function() {
+            window.close();
+          };
+        };
+      </script>
+    </body>
+    </html>
+  "
+`;
