@@ -33,6 +33,8 @@ import {
 import { useLocation } from "wouter";
 import { useDashboardStats, useCustomers } from "@/lib/hooks";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { MarketRatesCard } from "@/components/market-rates-card";
+import { RateHistoryCard } from "@/components/rate-history-card";
 import { cn } from "@/lib/utils";
 
 type Preset = "today" | "7d" | "30d" | "custom";
@@ -261,6 +263,9 @@ export default function Dashboard() {
           New invoice
         </Button>
       </div>
+
+      {/* Live gold rates */}
+      <MarketRatesCard />
 
       {/* Period filter */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -587,6 +592,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Daily high/low for the shop rates */}
+      <RateHistoryCard />
     </div>
   );
 }

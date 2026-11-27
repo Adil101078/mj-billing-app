@@ -256,3 +256,70 @@ export const settingsAPI = {
     });
   },
 };
+
+// Live gold rates (proxied by our API)
+export interface MarketRate {
+  id: string;
+  name: string;
+  amount: number;
+  high: number;
+  low: number;
+  trend: "up" | "down";
+  note: string;
+  updatedAt: string | null;
+  // Change since the first rate set today; null when none has been set yet today
+  change: number | null;
+  history: { amount: number; at: string }[];
+}
+
+export interface MarketRatesResponse {
+  rates: MarketRate[];
+  fetchedAt: string;
+  stale: boolean;
+}
+
+export interface MarketRateRange {
+  id: string;
+  name: string;
+  days: { date: string; high: number; low: number }[];
+}
+
+export interface MarketRateRangesResponse {
+  items: MarketRateRange[];
+  fetchedAt: string;
+  stale: boolean;
+}
+
+export interface McxQuote {
+  symbol: "gold" | "silver";
+  name: string;
+  price: number;
+  bid: number;
+  ask: number;
+  high: number;
+  low: number;
+  open: number;
+  previousClose: number;
+  change: number;
+  feedTime: string;
+}
+
+export interface McxResponse {
+  quotes: McxQuote[];
+  receivedAt: string | null;
+  stale: boolean;
+}
+
+export const marketRatesAPI = {
+  get: () => {
+    return apiCall<MarketRatesResponse>("/market-rates");
+  },
+
+  getDailyRanges: () => {
+    return apiCall<MarketRateRangesResponse>("/market-rates/daily-range");
+  },
+
+  getMcx: () => {
+    return apiCall<McxResponse>("/market-rates/mcx");
+  },
+};

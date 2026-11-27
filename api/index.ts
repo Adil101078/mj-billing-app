@@ -7,6 +7,7 @@ import authRoutes from "./routes/authRoutes";
 import customerRoutes from "./routes/customerRoutes";
 import invoiceRoutes from "./routes/invoiceRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
+import marketRateRoutes from "./routes/marketRateRoutes";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { authMiddleware } from "./middleware/auth";
 
@@ -74,6 +75,7 @@ app.get("/api", (req: Request, res: Response) => {
       invoices: "/api/invoices",
       dashboard: "/api/invoices/stats/dashboard",
       settings: "/api/settings",
+      marketRates: "/api/market-rates",
     },
   });
 });
@@ -85,6 +87,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/customers", authMiddleware, customerRoutes);
 app.use("/api/invoices", authMiddleware, invoiceRoutes);
 app.use("/api/settings", authMiddleware, settingsRoutes);
+app.use("/api/market-rates", authMiddleware, marketRateRoutes);
 
 // Error handling
 app.use(notFound);
