@@ -52,22 +52,14 @@ import {
   useCreateInvoice,
   useSettings,
 } from "@/lib/hooks";
-
-interface InvoiceItem {
-  id: string;
-  description: string;
-  hsnCode: string;
-  itemType: string;
-  pcs: number;
-  grossWeight: number;
-  lessWeight: number;
-  netWeight: number;
-  ratePerTenGram: number;
-  metalAmount: number;
-  labourChargeRate: number;
-  labourChargeAmount: number;
-  amount: number;
-}
+import {
+  type InvoiceItemDraft as InvoiceItem,
+  newItemDraft,
+  applyItemChange,
+  calculateInvoiceTotals,
+  validateInvoiceDraft,
+  buildCreateInvoicePayload,
+} from "@/lib/invoice/calculations";
 
 // Compact, spreadsheet-like cell inputs for the items table
 const cellClass =
@@ -98,23 +90,7 @@ export default function CreateInvoice() {
   const [oldGoldAmount, setOldGoldAmount] = useState(0);
   const [cashReceived, setCashReceived] = useState(0);
   const [discount, setDiscount] = useState(0);
-  const [items, setItems] = useState<InvoiceItem[]>([
-    {
-      id: "1",
-      description: "",
-      hsnCode: "",
-      itemType: "",
-      pcs: 1,
-      grossWeight: 0,
-      lessWeight: 0,
-      netWeight: 0,
-      ratePerTenGram: 0,
-      metalAmount: 0,
-      labourChargeRate: 0,
-      labourChargeAmount: 0,
-      amount: 0,
-    },
-  ]);
+  const [items, setItems] = useState<InvoiceItem[]>([newItemDraft("1")]);
 
   // Quick add customer state
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
@@ -128,24 +104,7 @@ export default function CreateInvoice() {
   });
 
   const addItem = () => {
-    setItems([
-      ...items,
-      {
-        id: Date.now().toString(),
-        description: "",
-        hsnCode: "",
-        itemType: "",
-        pcs: 1,
-        grossWeight: 0,
-        lessWeight: 0,
-        netWeight: 0,
-        ratePerTenGram: 0,
-        metalAmount: 0,
-        labourChargeRate: 0,
-        labourChargeAmount: 0,
-        amount: 0,
-      },
-    ]);
+    setItems([...items, newItemDraft(Date.now().toString())]);
   };
 
   const removeItem = (id: string) => {
@@ -156,70 +115,22 @@ export default function CreateInvoice() {
 
   const updateItem = (id: string, field: string, value: any) => {
     setItems(
-      items.map((item) => {
-        if (item.id === id) {
-          const updated = { ...item, [field]: value };
-
-          // Auto-fill HSN code and rate when type is selected
-          if (field === "itemType") {
-            const productType = productTypes.find(
-              (pt: any) => pt.name === value
-            );
-            if (productType) {
-              updated.ratePerTenGram = productType.ratePerTenGram;
-              updated.hsnCode = productType.hsnCode || "";
-            }
-          }
-
-          // Calculate net weight
-          updated.netWeight = updated.grossWeight - updated.lessWeight;
-
-          // Calculate metal amount (net weight / 10 * rate per 10gm)
-          updated.metalAmount =
-            (updated.netWeight / 10) * updated.ratePerTenGram;
-
-          // Calculate labour charge amount
-          updated.labourChargeAmount =
-            updated.labourChargeRate * updated.netWeight;
-
-          // Calculate total item amount
-          updated.amount = updated.metalAmount + updated.labourChargeAmount;
-
-          return updated;
-        }
-        return item;
-      })
+      items.map((item) =>
+        item.id === id
+          ? applyItemChange(item, field as keyof InvoiceItem, value, productTypes)
+          : item
+      )
     );
   };
 
-  const calculateTotals = () => {
-    const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
-    const cgstRate = settings?.cgstRate || 0;
-    const sgstRate = settings?.sgstRate || 0;
-    const cgst = (subtotal * cgstRate) / 100;
-    const sgst = (subtotal * sgstRate) / 100;
-    const taxAmount = cgst + sgst;
-    const totalBeforeOldGold = subtotal + taxAmount - discount;
-    const totalAfterOldGold = totalBeforeOldGold - oldGoldAmount;
-    const roundOff = Math.round(totalAfterOldGold) - totalAfterOldGold;
-    const total = Math.round(totalAfterOldGold);
-    const balance = total - cashReceived;
-    return {
-      subtotal,
-      cgst,
-      sgst,
-      taxAmount,
-      totalBeforeOldGold,
+  const calculateTotals = () =>
+    calculateInvoiceTotals(items, {
+      cgstRate: settings?.cgstRate || 0,
+      sgstRate: settings?.sgstRate || 0,
+      discount,
       oldGoldAmount,
-      totalAfterOldGold,
-      roundOff,
-      total,
       cashReceived,
-      balance,
-      cgstRate,
-      sgstRate,
-    };
-  };
+    });
 
   const handleQuickAddCustomer = async () => {
     if (!newCustomerForm.name || !newCustomerForm.phone) {
@@ -271,23 +182,11 @@ export default function CreateInvoice() {
   };
 
   const handleSaveInvoice = async () => {
-    if (!selectedCustomerId) {
+    const validationError = validateInvoiceDraft(selectedCustomerId, items);
+    if (validationError) {
       toast({
         title: "Error",
-        description: "Please select a customer",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const hasEmptyItems = items.some(
-      (item) => !item.description || !item.itemType || item.grossWeight <= 0
-    );
-    if (hasEmptyItems) {
-      toast({
-        title: "Error",
-        description:
-          "Please fill in all item details (description, type, and gross weight required)",
+        description: validationError,
         variant: "destructive",
       });
       return;
@@ -299,39 +198,18 @@ export default function CreateInvoice() {
     const totals = calculateTotals();
 
     try {
-      await createInvoice.mutateAsync({
-        customerId: selectedCustomerId,
-        items: items.map((item) => ({
-          description: item.description,
-          hsnCode: item.hsnCode,
-          itemType: item.itemType,
-          pcs: item.pcs,
-          grossWeight: item.grossWeight,
-          lessWeight: item.lessWeight,
-          netWeight: item.netWeight,
-          ratePerTenGram: item.ratePerTenGram,
-          metalAmount: item.metalAmount,
-          labourChargeRate: item.labourChargeRate,
-          labourChargeAmount: item.labourChargeAmount,
-          amount: item.amount,
-        })),
-        subtotal: totals.subtotal,
-        taxAmount: totals.taxAmount,
-        taxRate: totals.cgstRate + totals.sgstRate,
-        cgstRate: totals.cgstRate,
-        cgstAmount: totals.cgst,
-        sgstRate: totals.sgstRate,
-        sgstAmount: totals.sgst,
-        discount: discount,
-        roundOff: totals.roundOff,
-        oldGoldWeight: oldGoldWeight,
-        oldGoldAmount: oldGoldAmount,
-        cashReceived: cashReceived,
-        balanceAmount: totals.balance,
-        total: totals.total,
-        invoiceDate: invoiceDate,
-        dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      });
+      await createInvoice.mutateAsync(
+        buildCreateInvoicePayload({
+          customerId: selectedCustomerId,
+          items,
+          totals,
+          discount,
+          oldGoldWeight,
+          oldGoldAmount,
+          cashReceived,
+          invoiceDate,
+        })
+      );
 
       toast({
         title: "Success",
