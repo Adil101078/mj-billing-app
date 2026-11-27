@@ -9,10 +9,11 @@ import { useAndroidBackButton } from "./shell/useAndroidBackButton";
 import { AppToaster } from "./components/AppToaster";
 import { APP_ROUTES } from "./routes";
 import { HomeScreen } from "./screens/HomeScreen";
+import { InvoicesScreen } from "./screens/InvoicesScreen";
+import { InvoiceScreen } from "./screens/InvoiceScreen";
 
 // Website pages stand in for app screens that haven't been built yet.
 const Login = lazy(() => import("@/pages/login"));
-const Invoices = lazy(() => import("@/pages/invoices"));
 const CreateInvoice = lazy(() => import("@/pages/create-invoice"));
 const Customers = lazy(() => import("@/pages/customers"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
@@ -41,9 +42,10 @@ function AppRouter() {
         <HomeScreen />
       </Route>
       <Route path={APP_ROUTES.invoices}>
-        <Screen title="Invoices">
-          <Invoices />
-        </Screen>
+        <InvoicesScreen />
+      </Route>
+      <Route path={APP_ROUTES.invoice}>
+        <InvoiceScreen />
       </Route>
       <Route path={APP_ROUTES.newInvoice}>
         <Screen title="New invoice" back>
