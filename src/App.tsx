@@ -13,6 +13,8 @@ import { DashboardSkeleton } from "@/components/skeletons/DashboardSkeleton";
 import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
 import { FormSkeleton } from "@/components/skeletons/FormSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isNativeApp } from "@/lib/platform";
+import { AppRoot } from "@/app/AppRoot";
 
 // Lazy load pages
 const Login = lazy(() => import("@/pages/login"));
@@ -124,7 +126,8 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider>
-          <AppContent />
+          {/* The Android app gets its own screens; the website layout is unchanged */}
+          {isNativeApp() ? <AppRoot /> : <AppContent />}
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>
