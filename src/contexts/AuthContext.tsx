@@ -90,7 +90,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.message || "Login failed");
+        // Keep the HTTP status so the app can tell a wrong password (401) from other failures
+        throw Object.assign(new Error(error.message || "Login failed"), { status: response.status });
       }
 
       const data = await response.json();

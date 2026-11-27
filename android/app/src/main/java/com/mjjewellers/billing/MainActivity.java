@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // App-specific plugins must be registered before the bridge starts
         registerPlugin(PrintPlugin.class);
+        registerPlugin(DeviceLockPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
