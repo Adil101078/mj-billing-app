@@ -8,6 +8,7 @@ import customerRoutes from "./routes/customerRoutes";
 import invoiceRoutes from "./routes/invoiceRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
 import marketRateRoutes from "./routes/marketRateRoutes";
+import deviceRegistrationRoutes from "./routes/deviceRegistrationRoutes";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { authMiddleware } from "./middleware/auth";
 
@@ -91,12 +92,14 @@ app.get("/api", (req: Request, res: Response) => {
       dashboard: "/api/invoices/stats/dashboard",
       settings: "/api/settings",
       marketRates: "/api/market-rates",
+      deviceRegistration: "/api/v1/device-registration?deviceId=",
     },
   });
 });
 
 // Auth routes (public)
 app.use("/api/auth", authRoutes);
+app.use("/api/v1/device-registration", deviceRegistrationRoutes);
 
 // Protected routes
 app.use("/api/customers", authMiddleware, customerRoutes);
